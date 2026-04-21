@@ -1,0 +1,260 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.w{padding:1rem 0;max-width:820px}
+.de-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem}
+button.dtab{padding:7px 18px;border-radius:20px;border:0.5px solid var(--color-border-secondary);font-size:13px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary)}
+button.dtab.on{background:#EEEDFE;color:#3C3489;border-color:#AFA9EC;font-weight:500}
+button.dtab.pass{background:#EAF3DE;color:#27500A;border-color:#97C459}
+button.dtab.fail{background:#FCEBEB;color:#791F1F;border-color:#F09595}
+
+.dsec{display:none}
+.dsec.on{display:block}
+
+.scorebox{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1.25rem;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.sc-num{font-size:24px;font-weight:500;color:var(--color-text-primary)}
+.sc-lbl{font-size:12px;color:var(--color-text-secondary)}
+.sc-item{text-align:center}
+.verdict{padding:10px 16px;border-radius:var(--border-radius-md);font-size:14px;font-weight:500;margin-bottom:1rem;display:none}
+.verdict.pass{background:#EAF3DE;color:#27500A}
+.verdict.fail{background:#FCEBEB;color:#791F1F}
+
+.tb-section{margin-bottom:1.25rem;display:none}
+.tb-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px}
+.tb-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.tb-name{font-size:12px;color:var(--color-text-primary);width:110px;flex-shrink:0}
+.bar-bg{flex:1;height:8px;background:var(--color-border-tertiary);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px}
+.bar-g{background:#639922}
+.bar-a{background:#EF9F27}
+.bar-r{background:#E24B4A}
+.tb-sc{font-size:12px;color:var(--color-text-secondary);width:32px;text-align:right;flex-shrink:0}
+.tb-tag{font-size:11px;padding:2px 8px;border-radius:20px;flex-shrink:0}
+.tag-g{background:#EAF3DE;color:#27500A}
+.tag-a{background:#FAEEDA;color:#633806}
+.tag-r{background:#FCEBEB;color:#791F1F}
+
+.qcard{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:.875rem;background:var(--color-background-primary)}
+.qcard.a-ok{border-color:#97C459}
+.qcard.a-no{border-color:#F09595}
+.qmeta{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.qnum{font-size:12px;color:var(--color-text-tertiary)}
+.badge{font-size:11px;padding:2px 9px;border-radius:20px}
+.bc{background:#E6F1FB;color:#0C447C}
+.bn{background:#EEEDFE;color:#3C3489}
+.bct{background:#FAEEDA;color:#633806}
+.br{background:#FAEEDA;color:#854F0B}
+.bt{background:#E1F5EE;color:#085041}
+.bco{background:#FAECE7;color:#712B13}
+.qtext{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:.875rem;line-height:1.6}
+button.hbtn{font-size:12px;padding:3px 10px;border-radius:20px;border:0.5px solid var(--color-border-secondary);cursor:pointer;background:transparent;color:var(--color-text-secondary);margin-bottom:8px}
+.hbox{background:#FAEEDA;border:0.5px solid #FAC775;border-radius:var(--border-radius-md);padding:8px 12px;font-size:13px;color:#633806;line-height:1.6;display:none;margin-bottom:8px}
+.hbox.on{display:block}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+button.opt{padding:9px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);cursor:pointer;font-size:13px;color:var(--color-text-primary);background:var(--color-background-primary);text-align:left;line-height:1.4}
+button.opt:disabled{cursor:default}
+button.opt.ok{background:#EAF3DE;border-color:#97C459;color:#27500A}
+button.opt.no{background:#FCEBEB;border-color:#F09595;color:#791F1F}
+.expbox{margin-top:8px;padding:9px 12px;border-radius:var(--border-radius-md);font-size:13px;line-height:1.6;display:none}
+.expbox.on{display:block}
+.expbox.ok{background:#EAF3DE;color:#27500A}
+.expbox.no{background:#FCEBEB;color:#791F1F}
+</style>
+
+<div class="w">
+<h2 style="font-size:0;height:0;overflow:hidden">5 đề luyện tổng hợp mệnh đề trạng ngữ</h2>
+<div class="de-nav" id="dnav"></div>
+<div id="dcont"></div>
+</div>
+
+<script>
+var T={c:'Nguyên nhân',n:'Nhượng bộ',ct:'Tương phản',r:'Kết quả',t:'Thời gian',co:'Điều kiện'};
+var BC={c:'bc',n:'bn',ct:'bct',r:'br',t:'bt',co:'bco'};
+
+var EXAMS=[
+[
+  {tp:'c',q:'She missed the bus ______ she woke up late.',h:'Sau chỗ trống có S+V → dùng mệnh đề hay cụm từ?',o:['A. due to','B. because','C. because of','D. in spite of'],a:1,ex:"'Because' + mệnh đề (S+V). 'Due to/Because of' đứng trước danh từ."},
+  {tp:'n',q:'______ the heavy rain, they still went on their hiking trip.',h:"'the heavy rain' là danh từ. Nhượng bộ + danh từ dùng gì?",o:['A. Although','B. Because of','C. In spite of','D. Since'],a:2,ex:"'In spite of' + danh từ. 'Although' cần S+V."},
+  {tp:'ct',q:'He studied all night. ______, he failed the exam.',h:'2 câu riêng. Học cả đêm >< thi trượt — trái nhau. Đầu câu mới.',o:['A. So','B. Therefore','C. However','D. Although'],a:2,ex:"'However' đầu câu mới + dấu phẩy, nối 2 ý trái nhau."},
+  {tp:'t',q:'When I arrived at the station, the train ______ already.',h:'Tôi đến → tàu đã đi rồi. Hành động nào xảy ra TRƯỚC?',o:['A. left','B. has left','C. had left','D. was leaving'],a:2,ex:"Quá khứ hoàn thành (had left) — xảy ra trước một mốc khác trong quá khứ."},
+  {tp:'c',q:'The match was postponed ______ the bad weather.',h:"'The bad weather' là danh từ. Nguyên nhân + danh từ dùng gì?",o:['A. because','B. since','C. due to','D. as'],a:2,ex:"'Due to' + danh từ. 'Because/Since/As' cần S+V."},
+  {tp:'co',q:'______ you work hard enough, you will achieve your goals.',h:"Điều kiện. Nếu bạn cố gắng → đạt mục tiêu.",o:['A. Although','B. Unless','C. If','D. Despite'],a:2,ex:"'If' + điều kiện → kết quả."},
+  {tp:'n',q:'The summer camp was expensive, ______ the kids had a great time.',h:'Dấu phẩy ở giữa. Đắt tiền >< vui — trái nhau. Trong 1 câu.',o:['A. as','B. so','C. because','D. but'],a:3,ex:"'But' nối 2 mệnh đề trái nhau trong cùng câu, có dấu phẩy trước."},
+  {tp:'r',q:"The bag was ______ heavy that she couldn't carry it.",h:"Nặng đến nỗi không thể mang. Điền gì vào trước 'heavy'?",o:['A. too','B. very','C. so','D. such'],a:2,ex:"'So + adj + that + S + V'. 'Such' đứng trước danh từ."},
+  {tp:'t',q:'He has lived in Hanoi ______ he graduated from university.',h:"'Đã sống từ khi...' — thì HTHT + mốc bắt đầu.",o:['A. when','B. while','C. since','D. until'],a:2,ex:"'Since' + mốc thời gian bắt đầu, dùng với thì hiện tại hoàn thành."},
+  {tp:'co',q:"You can use my laptop ______ you return it by tomorrow.",h:"Điều kiện được dùng máy. Từ nào nghĩa là 'miễn là'?",o:['A. unless','B. as long as','C. although','D. because'],a:1,ex:"'As long as' = miễn là, với điều kiện là."},
+],
+[
+  {tp:'n',q:'______ being tired, she kept working until midnight.',h:"'being tired' — V-ing. Nhượng bộ + V-ing dùng gì?",o:['A. Although','B. Despite','C. Because','D. So'],a:1,ex:"'Despite' + V-ing. 'Although' cần S+V."},
+  {tp:'c',q:'I knew they were talking about me ______ they stopped when I entered.',h:'Vế sau là BẰNG CHỨNG để biết. Quan hệ nguyên nhân.',o:['A. so that','B. in order to','C. because','D. therefore'],a:2,ex:"'Because' + mệnh đề chỉ nguyên nhân/bằng chứng."},
+  {tp:'ct',q:'Agriculture provides materials for two basic needs. ______, it provides materials for industry.',h:'Bổ sung thêm thông tin hay tương phản? Ý sau có trái với ý trước không?',o:['A. Yet','B. In addition','C. Although','D. However'],a:1,ex:"'In addition' = ngoài ra, bổ sung thêm (không tương phản)."},
+  {tp:'t',q:'______ she finished cooking, the guests arrived.',h:'Vừa nấu xong thì khách đến — 2 việc liên tiếp ngay lập tức.',o:['A. While','B. Until','C. As soon as','D. Before'],a:2,ex:"'As soon as' = ngay khi vừa... thì."},
+  {tp:'r',q:"It was ______ a difficult exam that many students failed.",h:"Sau chỗ trống là 'a difficult exam' — có mạo từ + danh từ. Dùng 'so' hay 'such'?",o:['A. so','B. too','C. such','D. very'],a:2,ex:"'Such + a/an + adj + noun + that'. Theo sau là cụm danh từ → dùng 'such'."},
+  {tp:'n',q:'The residents are living a happy life ______ they lack modern facilities.',h:'Hai vế trái nhau. Sau chỗ trống có S+V.',o:['A. despite','B. although','C. therefore','D. because of'],a:1,ex:"'Although' + S+V. 'Despite' cần danh từ/V-ing."},
+  {tp:'co',q:'______ it rains tomorrow, we will cancel the outdoor event.',h:'Điều kiện: nếu trời mưa → huỷ sự kiện.',o:['A. Despite','B. Although','C. If','D. However'],a:2,ex:"'If' + điều kiện (thì HT), mệnh đề chính dùng will."},
+  {tp:'t',q:'Dan made a lot of friends while he ______ around America.',h:"'While' + hành động kéo dài trong quá khứ. Thì gì?",o:['A. was travelling','B. has travelled','C. travelled','D. had travelled'],a:0,ex:"'While' + quá khứ tiếp diễn (was V-ing)."},
+  {tp:'ct',q:"I rarely go to the gym; ______, I try to stay active by walking.",h:'Hiếm khi tập gym >< vẫn năng động. Dấu chấm phẩy.',o:['A. therefore','B. however','C. so','D. because'],a:1,ex:"'However' sau dấu chấm phẩy, nối 2 ý tương phản."},
+  {tp:'c',q:'______ his excellent performance, he was promoted to manager.',h:"'his excellent performance' — danh từ. Nguyên nhân tích cực.",o:['A. Because','B. Although','C. Thanks to','D. Despite'],a:2,ex:"'Thanks to' + danh từ chỉ nguyên nhân tích cực = nhờ vào."},
+],
+[
+  {tp:'n',q:'______ the museum in this city is small, it has many unique pictures.',h:'Sau chỗ trống có S+V. Nhỏ >< nhiều tranh độc đáo — trái nhau.',o:['A. As','B. In spite of','C. Although','D. Because'],a:2,ex:"'Although' + S+V. 'In spite of' cần danh từ/V-ing."},
+  {tp:'r',q:"The coffee was ______ strong for him to drink.",h:"'Quá mạnh để không thể uống'. Cấu trúc nào?",o:['A. so','B. such','C. too','D. very'],a:2,ex:"'Too + adj + for sb + to V' = quá... không thể."},
+  {tp:'t',q:'It is believed she will be a billionaire by the time she ______ forty.',h:"Sau 'by the time' có dùng will không?",o:['A. is','B. was','C. will be','D. would be'],a:0,ex:"Sau 'by the time': KHÔNG dùng will → hiện tại đơn 'is'."},
+  {tp:'c',q:"She didn't attend the meeting ______ her illness.",h:"'her illness' là danh từ — lý do vắng mặt.",o:['A. although','B. because','C. because of','D. however'],a:2,ex:"'Because of' + danh từ. 'Because' cần S+V."},
+  {tp:'ct',q:"Not everyone agrees with the new law. ______, Britain's health minister states it is necessary.",h:'Câu 2 đưa ra quan điểm ngược lại. Đầu câu mới.',o:['A. Moreover','B. Therefore','C. Furthermore','D. However'],a:3,ex:"'However' tương phản: không đồng ý >< khẳng định cần thiết."},
+  {tp:'n',q:'Although they are poor, ______.',h:'Sau although không dùng thêm but/however.',o:['A. but they are generous','B. they are generous','C. however they are generous','D. so they are generous'],a:1,ex:"Sau although KHÔNG thêm 'but'. Đáp án B đúng."},
+  {tp:'co',q:"______ you try, you won't succeed — it's too late.",h:"Dù có cố gắng cũng không được. Từ nào nghĩa là 'dù có... cũng'?",o:['A. If','B. Unless','C. Even if','D. As long as'],a:2,ex:"'Even if' = dù có... cũng. Nhấn mạnh điều kiện không thay đổi kết quả."},
+  {tp:'c',q:'Physical exercise helps reduce stress ______ it increases certain chemicals in the brain.',h:'Vế sau giải thích TẠI SAO. Có S+V.',o:['A. although','B. unless','C. because','D. because of'],a:2,ex:"'Because' + S+V (it increases...)."},
+  {tp:'t',q:'When I woke up this morning, the birds ______ outside.',h:'Thức dậy (QK đơn). Chim đang hót — hành động làm nền.',o:['A. are singing','B. were singing','C. sang','D. had sung'],a:1,ex:"Quá khứ tiếp diễn (were singing) = đang xảy ra tại một thời điểm quá khứ."},
+  {tp:'ct',q:"She was very busy. ______, she found time to call her parents every day.",h:'Rất bận >< vẫn tìm thời gian. Hai câu riêng.',o:['A. So','B. Because','C. Nevertheless','D. Therefore'],a:2,ex:"'Nevertheless' = tuy vậy — tương tự however, nối 2 ý trái nhau."},
+],
+[
+  {tp:'t',q:'He has worked for a foreign company since he ______ from university.',h:"'Since' + thời điểm bắt đầu trong quá khứ. Thì gì?",o:['A. was graduating','B. graduated','C. will graduate','D. is graduating'],a:1,ex:"'Since' + quá khứ đơn (graduated)."},
+  {tp:'n',q:'______ Tommy was very tired, he tried to finish the final exam.',h:'Sau chỗ trống có S+V. Mệt >< vẫn cố gắng.',o:['A. Although','B. Despite','C. However','D. Because'],a:0,ex:"'Although' + S+V. 'Despite' cần danh từ/V-ing."},
+  {tp:'r',q:'The questions were so difficult. He solved them easily. → The questions were ______ difficult ______ he solved them easily.',h:"Dùng cấu trúc 'quá... đến nỗi...'",o:['A. too / to','B. so / that','C. such / that','D. enough / to'],a:1,ex:"'So + adj + that + S + V'."},
+  {tp:'ct',q:"Posting pictures on social media is fun; ______ sometimes it can bring many problems.",h:'Fun >< gây vấn đề. Dấu chấm phẩy. Tương phản.',o:['A. so','B. but','C. however','D. although'],a:2,ex:"'However' sau dấu chấm phẩy. 'But' dùng trong câu không có dấu chấm phẩy."},
+  {tp:'c',q:"I love wearing baggy pants ______ they're so comfortable and stylish.",h:'Vế sau giải thích TẠI SAO thích mặc quần rộng.',o:['A. due to','B. so','C. because','D. although'],a:2,ex:"'Because' + S+V (they're so comfortable)."},
+  {tp:'t',q:'______ on the road near the mountain when the landslide happened?',h:'Câu hỏi về hành động đang diễn ra trong quá khứ — dạng hỏi.',o:['A. Are you travelling','B. Were you travelling','C. Did you travel','D. Was you travelling'],a:1,ex:"'Were you travelling?' — quá khứ tiếp diễn dạng hỏi. 'Was you' sai ngữ pháp."},
+  {tp:'co',q:"______ you work harder, you won't get the promotion.",h:"Nếu không cố gắng hơn thì không được thăng chức. Từ nào = 'if not'?",o:['A. If','B. Unless','C. As long as','D. Whether'],a:1,ex:"'Unless' = if not."},
+  {tp:'n',q:'In spite of ______, she passed the exam with flying colours.',h:"'In spite of' cần danh từ hoặc V-ing — KHÔNG được có S+V.",o:['A. she was nervous','B. her nervousness','C. nervous','D. being she nervous'],a:1,ex:"'In spite of' + danh từ (her nervousness)."},
+  {tp:'c',q:"The accident was caused ______ the driver's carelessness.",h:"'the driver's carelessness' — danh từ. Nguyên nhân + danh từ.",o:['A. since','B. because of','C. although','D. so as to'],a:1,ex:"'Because of' + danh từ."},
+  {tp:'r',q:"She was ______ that she fell asleep on the bus.",h:'Mệt đến nỗi ngủ quên. Điền cụm từ nào vào chỗ trống?',o:['A. so tired','B. too tired','C. very tired','D. such tired'],a:0,ex:"'So + adj + that + S + V'. 'Too tired' không đi với 'that'."},
+],
+[
+  {tp:'n',q:'Although the traffic was heavy, ______.',h:'Câu dùng although — vế sau trái nghĩa, không thêm but.',o:["A. but we arrived on time","B. we arrived on time","C. however we arrived on time","D. we couldn't arrive on time"],a:1,ex:"Sau although KHÔNG thêm 'but/however'. Đúng: we arrived on time."},
+  {tp:'t',q:'______ she was watching the fireworks, she thought about her future.',h:'2 việc cùng lúc trong quá khứ. Từ nào nghĩa là "trong khi"?',o:['A. So','B. As','C. During','D. Before'],a:1,ex:"'As' = trong khi. 'During' + danh từ (during the fireworks)."},
+  {tp:'ct',q:'It rained all day. ______, we had a wonderful picnic.',h:'Mưa cả ngày >< picnic tuyệt vời. 2 câu riêng.',o:['A. Therefore','B. So','C. However','D. Because'],a:2,ex:"'However' nối 2 ý trái nhau giữa 2 câu."},
+  {tp:'c',q:"He failed the driving test ______ not practising enough.",h:"'not practising enough' — V-ing. Nguyên nhân + V-ing dùng gì?",o:['A. because','B. due to','C. although','D. however'],a:1,ex:"'Due to' + V-ing. 'Because' cần S+V."},
+  {tp:'r',q:"The box was ______ heavy for the child to lift.",h:"Quá nặng để một đứa trẻ nhấc. Cấu trúc 'quá... để không thể'.",o:['A. so','B. such','C. very','D. too'],a:3,ex:"'Too + adj + for sb + to V'. Too heavy for the child to lift."},
+  {tp:'n',q:'Despite ______, he managed to finish the marathon.',h:"'Despite' cần danh từ hoặc V-ing. Chọn dạng đúng.",o:['A. he was injured','B. being injured','C. injured','D. his injuring'],a:1,ex:"'Despite' + V-ing (being injured). Không dùng S+V sau despite."},
+  {tp:'co',q:"______ it's playing football or reading books, Tom always gives his best.",h:"'... or ...' — dù là... hay... Cấu trúc cố định.",o:['A. Between','B. Both','C. Whether','D. If'],a:2,ex:"'Whether...or...' = dù là... hay..."},
+  {tp:'t',q:'By the time the ambulance arrived, the patient ______.',h:'Xe cấp cứu đến → bệnh nhân đã... Hành động xảy ra trước.',o:['A. died','B. has died','C. had already died','D. was dying'],a:2,ex:"Quá khứ hoàn thành (had died) — xảy ra trước mốc trong quá khứ."},
+  {tp:'ct',q:"You can work alone if you want, ______ it is probably better to work in a group.",h:'1 mình >< nhóm thì tốt hơn. Trong cùng câu, có dấu phẩy.',o:['A. because','B. but','C. although','D. so'],a:1,ex:"'But' nối 2 ý trái nhau trong cùng câu."},
+  {tp:'c',q:'______ the hand-embroidered picture was expensive, we bought it as a gift.',h:'Đắt tiền >< vẫn mua. Sau chỗ trống có S+V. Nhượng bộ hay nguyên nhân?',o:['A. Despite','B. But','C. Although','D. However'],a:2,ex:"'Although' + S+V. 'Despite' cần danh từ (Despite the high cost)."},
+]
+];
+
+var state=EXAMS.map(function(){return{ans:0,got:0,ts:{}};});
+
+function build(){
+  var nav=document.getElementById('dnav');
+  var cont=document.getElementById('dcont');
+  nav.innerHTML='';cont.innerHTML='';
+  EXAMS.forEach(function(ex,ei){
+    var b=document.createElement('button');
+    b.className='dtab'+(ei===0?' on':'');
+    b.textContent='Đề '+(ei+1);
+    b.onclick=(function(i,btn){return function(){switchDE(i,btn)};})(ei,b);
+    nav.appendChild(b);
+
+    var sec=document.createElement('div');
+    sec.className='dsec'+(ei===0?' on':'');
+    sec.id='sec-'+ei;
+
+    var html='<div class="scorebox">'+
+      '<div class="sc-item"><div class="sc-num" id="s-got-'+ei+'">0</div><div class="sc-lbl">câu đúng</div></div>'+
+      '<div class="sc-item"><div class="sc-num" id="s-ans-'+ei+'">0/10</div><div class="sc-lbl">đã trả lời</div></div>'+
+      '<div class="sc-item"><div class="sc-num" id="s-pct-'+ei+'">0%</div><div class="sc-lbl">tỉ lệ đúng</div></div>'+
+      '</div>'+
+      '<div class="verdict" id="verd-'+ei+'"></div>'+
+      '<div class="tb-section" id="tbs-'+ei+'"><div class="tb-title">Kết quả theo chuyên đề</div><div id="tbr-'+ei+'"></div></div>';
+
+    ex.forEach(function(q,qi){
+      html+='<div class="qcard" id="qc-'+ei+'-'+qi+'">'+
+        '<div class="qmeta"><span class="qnum">Câu '+(qi+1)+'</span><span class="badge '+BC[q.tp]+'">'+T[q.tp]+'</span></div>'+
+        '<div class="qtext">'+q.q+'</div>'+
+        '<button class="hbtn" onclick="th(\'hb-'+ei+'-'+qi+'\')">Gợi ý</button>'+
+        '<div class="hbox" id="hb-'+ei+'-'+qi+'">'+q.h+'</div>'+
+        '<div class="opts">'+q.o.map(function(o,oi){
+          return '<button class="opt" onclick="pick(this,'+ei+','+qi+','+oi+')">'+o+'</button>';
+        }).join('')+'</div>'+
+        '<div class="expbox" id="eb-'+ei+'-'+qi+'"></div>'+
+        '</div>';
+    });
+    sec.innerHTML=html;
+    cont.appendChild(sec);
+  });
+}
+
+function th(id){
+  var el=document.getElementById(id);
+  el.classList.toggle('on');
+}
+
+function pick(btn,ei,qi,chosen){
+  var q=EXAMS[ei][qi];
+  var opts=btn.parentElement.querySelectorAll('.opt');
+  if(opts[0].disabled)return;
+  opts.forEach(function(o){o.disabled=true;});
+  var ok=chosen===q.a;
+  btn.className='opt '+(ok?'ok':'no');
+  opts[q.a].className='opt ok';
+  var eb=document.getElementById('eb-'+ei+'-'+qi);
+  eb.textContent=(ok?'Đúng rồi! ':'Chưa đúng. ')+q.ex;
+  eb.className='expbox on '+(ok?'ok':'no');
+  document.getElementById('qc-'+ei+'-'+qi).className='qcard '+(ok?'a-ok':'a-no');
+
+  var st=state[ei];
+  st.ans++;
+  if(ok)st.got++;
+  if(!st.ts[q.tp])st.ts[q.tp]={g:0,t:0};
+  st.ts[q.tp].t++;
+  if(ok)st.ts[q.tp].g++;
+
+  document.getElementById('s-got-'+ei).textContent=st.got;
+  document.getElementById('s-ans-'+ei).textContent=st.ans+'/10';
+  document.getElementById('s-pct-'+ei).textContent=Math.round(st.got/st.ans*100)+'%';
+
+  if(st.ans===10)showVerdict(ei);
+}
+
+function showVerdict(ei){
+  var st=state[ei];
+  var pass=st.got>=7;
+  var vEl=document.getElementById('verd-'+ei);
+  vEl.style.display='block';
+  vEl.className='verdict '+(pass?'pass':'fail');
+  var msg=pass?'ĐẠT chuyên đề — ':'CHƯA ĐẠT — ';
+  if(st.got===10)msg+='Xuất sắc! Nắm vững toàn bộ chuyên đề.';
+  else if(st.got>=8)msg+=st.got+'/10 điểm. Rất tốt! Xem lại các câu sai.';
+  else if(st.got===7)msg+='7/10. Vừa đạt. Cần ôn thêm các chuyên đề yếu.';
+  else if(st.got>=5)msg+=st.got+'/10. Cần ôn lại kỹ hơn.';
+  else msg+=st.got+'/10. Quay lại phần lý thuyết từng chuyên đề trước nhé.';
+  vEl.textContent=msg;
+
+  var tbEl=document.getElementById('tbs-'+ei);
+  tbEl.style.display='block';
+  var rows='';
+  Object.keys(st.ts).forEach(function(tp){
+    var sc=st.ts[tp];
+    var pct=Math.round(sc.g/sc.t*100);
+    var cl=pct>=75?'g':pct>=50?'a':'r';
+    var lbl=pct>=75?'Tốt':pct>=50?'Cần ôn':'Yếu';
+    rows+='<div class="tb-row">'+
+      '<div class="tb-name">'+T[tp]+'</div>'+
+      '<div class="bar-bg"><div class="bar-fill bar-'+cl+'" style="width:'+pct+'%"></div></div>'+
+      '<div class="tb-sc">'+sc.g+'/'+sc.t+'</div>'+
+      '<span class="tb-tag tag-'+cl+'">'+lbl+'</span>'+
+      '</div>';
+  });
+  document.getElementById('tbr-'+ei).innerHTML=rows;
+
+  var tabs=document.getElementById('dnav').querySelectorAll('.dtab');
+  tabs[ei].className='dtab on '+(pass?'pass':'fail');
+}
+
+function switchDE(idx,btn){
+  var tabs=document.getElementById('dnav').querySelectorAll('.dtab');
+  tabs.forEach(function(t,i){
+    var st=state[i];
+    if(st.ans===10){t.className='dtab '+(st.got>=7?'pass':'fail');}
+    else{t.className='dtab';}
+  });
+  btn.classList.add('on');
+  document.querySelectorAll('.dsec').forEach(function(s){s.classList.remove('on');});
+  document.getElementById('sec-'+idx).classList.add('on');
+}
+
+build();
+</script>
